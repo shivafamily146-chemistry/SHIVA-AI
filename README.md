@@ -1,28 +1,45 @@
 # SHIVA AI
 
-A mobile-friendly Telugu/English assistant interface and browser-based video creator.
+A mobile-friendly Telugu/English assistant project.
 
-## Working features
+## Implemented in the repository
 
-- Installable website (PWA).
-- Basic local rule-based chat for greetings, simple arithmetic, and limited help prompts.
-- Browser-based animated video creator with prompt text, four visual styles, 5/10/15-second durations, preview, and WebM download.
+- Chat UI with Telugu and English prompts.
+- Server-side Pollinations Chat Completions integration.
+- Photo attachments sent as multimodal image input when the configured text model supports vision.
+- Server-side image-generation route.
+- Browser-based template video creator (WebM); this is **not** generative AI video.
+- API health endpoint reports which server integrations are configured.
 
-## Not full AI yet
+## Provider setup and limits
 
-The chat currently uses simple programmed rules; it is **not a generative AI model** and cannot answer arbitrary questions. AI image generation and AI text-to-video generation are not connected. The Video Creator makes template-based animations, not photorealistic AI-generated scenes.
+The repository does not include a provider credential. A parent or guardian must review the provider's current terms, account eligibility, pricing, and model permissions, then manage any required secret securely in the hosting provider's environment settings. Never put secret keys in frontend code, Git commits, screenshots, or chat messages.
 
-A real AI provider must be suitable for the audience, permitted by its terms, configured securely on the server, and tested. Do not bypass age restrictions or put API keys in browser code or public commits. No unlimited free AI generation is promised.
+Environment variables:
+- `POLLINATIONS_API_KEY` — required for provider-backed chat, photo understanding, and image generation.
+- `POLLINATIONS_TEXT_MODEL` — optional; defaults to `openai/gpt-5.4-nano` (must support image input for photo understanding).
+- `POLLINATIONS_IMAGE_MODEL` — optional; defaults to `black-forest-labs/flux.1-schnell` (must be permitted for the key).
+
+A key alone does not guarantee free usage. Check the provider's current model prices, key budget, and permissions before enabling generation. The server returns a clear error if provider access is missing or fails.
+
+## Not implemented yet
+
+- AI video understanding.
+- Generative AI video creation.
+- Image editing.
+- Streaming chat responses.
+
+The existing Video Creator produces simple browser-rendered template animations only.
 
 ## Run locally
 
 1. Install Node.js 22 or newer.
 2. Run `npm install`.
 3. Run `npm start`.
-4. Open `http://localhost:3000` in a modern browser.
+4. Open `http://localhost:3000`.
 
 ## Live website
 
 https://shiva-ai-mf70.onrender.com
 
-Render free services may sleep after inactivity. The PWA caches the website shell; server chat requires an internet connection.
+Render may take time to redeploy after a GitHub commit, and free services may sleep after inactivity.
