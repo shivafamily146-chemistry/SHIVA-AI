@@ -33,13 +33,13 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 <button class="tab" data-tab="videoPanel" disabled title="Not configured yet">▶ Video · Soon</button>
 </nav>
 <section class="panel active" id="chatPanel">
-<div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Ask anything in Telugu or English. SHIVA AI is ready to help.</p></div></div>
-<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="Message SHIVA AI..." rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
+<div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Interface preview only. AI chat is not connected yet.</p></div></div>
+<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="AI chat is not enabled in this preview." rows="2" aria-label="Message" disabled></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit" disabled>Send ↑</button></div></form>
 <div class="status" id="chatStatus" role="status">Preview only — AI chat is not connected.</div>
 </section>
 <section class="panel" id="imagePanel">
 <div class="toolbox"><h2>Image generation</h2><p>Describe a safe image you want SHIVA AI to create.</p>
-<form id="imageForm"><textarea id="imagePrompt" placeholder="Example: A futuristic city at sunset, cinematic 3D art..." maxlength="1200" required></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit">Create image ✨</button></div></form>
+<form id="imageForm"><textarea id="imagePrompt" placeholder="Image generation is not enabled in this preview." maxlength="1200" required disabled></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit" disabled>Create image ✨</button></div></form>
 <div class="status" id="imageStatus" role="status">Preview only — image generation is not connected.</div><div id="imageResult"></div></div>
 </section>
 <section class="panel" id="videoPanel"><div class="videoNote"><div class="spark">▶</div><h2>Video generation</h2><p>Video generation is not connected yet. It requires a separate provider, account configuration, and may involve charges. This button stays unavailable until that setup is completed.</p></div></section>
