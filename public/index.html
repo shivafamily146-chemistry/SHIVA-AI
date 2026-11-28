@@ -90,7 +90,7 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
  chatPrompt.value="";attachments=[];renderAttachments();send.disabled=true;
  if(chosen.length){
   const pending=addMessage("Reference files are attached in this chat preview. SHIVA AI's visual AI is not connected yet, so it cannot inspect or edit these photos/videos. The files were previewed locally and were not uploaded to an AI service.", "assistant");
-  chosen.forEach(item=>URL.revokeObjectURL(item.url));chatStatus.textContent="Reference preview only — visual AI not connected.";send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;return;
+  chatStatus.textContent="Reference preview only — files remain visible in this chat until you close the page. Visual AI is not connected.";send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;return;
  }
  history.push({role:"user",text});chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"model",text:d.answer});chatStatus.textContent="Ready";}
@@ -135,3 +135,4 @@ videoForm.addEventListener("submit",async e=>{
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
 fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"Basic local assistant ready. Not a full AI model.":"Chat service unavailable.";}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
+
