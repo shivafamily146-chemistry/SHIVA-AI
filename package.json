@@ -4,12 +4,15 @@
   "private": true,
   "description": "A mobile-friendly Telugu and English AI chat starter.",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
+    "@google/genai": "^3.6.1",
     "dotenv": "^16.4.7",
     "express": "^5.1.0"
   }
