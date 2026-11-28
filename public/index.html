@@ -30,7 +30,7 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 <nav class="tabs" aria-label="AI tools">
 <button class="tab active" data-tab="chatPanel">✦ Chat</button>
 <button class="tab" data-tab="imagePanel">▧ Image</button>
-<button class="tab" data-tab="videoPanel" disabled title="Not configured yet">▶ Video · Soon</button>
+<button class="tab" data-tab="videoPanel">▶ Video Creator</button>
 </nav>
 <section class="panel active" id="chatPanel">
 <div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Interface preview only. AI chat is not connected yet.</p></div></div>
@@ -42,7 +42,14 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 <form id="imageForm"><textarea id="imagePrompt" placeholder="Image generation is not enabled in this preview." maxlength="1200" required disabled></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit" disabled>Create image ✨</button></div></form>
 <div class="status" id="imageStatus" role="status">Preview only — image generation is not connected.</div><div id="imageResult"></div></div>
 </section>
-<section class="panel" id="videoPanel"><div class="videoNote"><div class="spark">▶</div><h2>Video generation</h2><p>Video generation is not connected yet. It requires a separate provider, account configuration, and may involve charges. This button stays unavailable until that setup is completed.</p></div></section>
+<section class="panel" id="videoPanel">
+<div class="toolbox"><h2>Video Creator</h2><p>Create a short animated video from your text prompt directly in your browser. It works without an API key; this is a template-based creator, not an AI video model.</p>
+<form id="videoForm">
+<textarea id="videoPrompt" maxlength="500" placeholder="Example: A futuristic city at night with glowing blue lights" required></textarea>
+<div class="actions"><label class="hint" for="videoStyle">Style</label><select id="videoStyle" style="background:#1b2740;color:white;border:1px solid #40506d;border-radius:10px;padding:9px"><option value="cinematic">Cinematic</option><option value="neon">Neon</option><option value="minimal">Minimal</option><option value="nature">Nature</option></select></div>
+<div class="actions"><label class="hint" for="videoDuration">Duration</label><select id="videoDuration" style="background:#1b2740;color:white;border:1px solid #40506d;border-radius:10px;padding:9px"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select><button id="videoButton" type="submit">Create video ▶</button></div>
+</form><div class="status" id="videoStatus" role="status">Enter a prompt to create a downloadable WebM video.</div><video id="videoPreview" controls playsinline style="display:none;width:100%;margin-top:12px;border-radius:14px;background:#050812"></video><a id="videoDownload" style="display:none;color:#b9b0ff;margin-top:10px" download="shiva-ai-video.webm">Download video</a>
+</div></section>
 <footer>SHIVA AI · AI responses can be inaccurate. Check important information.</footer>
 </main>
 <script>
@@ -54,6 +61,39 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
 chatPrompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit();}});
 const imageForm=document.getElementById("imageForm"),imagePrompt=document.getElementById("imagePrompt"),imageButton=document.getElementById("imageButton"),imageStatus=document.getElementById("imageStatus"),imageResult=document.getElementById("imageResult");
 imageForm.addEventListener("submit",async e=>{e.preventDefault();const prompt=imagePrompt.value.trim();if(prompt.length<3)return;imageButton.disabled=true;imageStatus.textContent="Creating your image…";imageResult.replaceChildren();try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||"Image generation failed");const img=document.createElement("img");img.src=d.image;img.alt="Image generated from your description";const link=document.createElement("a");link.href=d.image;link.download="shiva-ai-image.png";link.textContent="Save image";link.style.color="#b9b0ff";imageResult.append(img,link);imageStatus.textContent="Image created.";}catch(err){imageStatus.textContent=err.message;}finally{imageButton.disabled=false;}});
+
+const videoForm=document.getElementById("videoForm"),videoPrompt=document.getElementById("videoPrompt"),videoButton=document.getElementById("videoButton"),videoStatus=document.getElementById("videoStatus"),videoPreview=document.getElementById("videoPreview"),videoDownload=document.getElementById("videoDownload");
+videoForm.addEventListener("submit",async e=>{
+ e.preventDefault();const prompt=videoPrompt.value.trim();if(prompt.length<3){videoStatus.textContent="Please enter at least 3 characters.";return;}
+ if(!("MediaRecorder" in window)){videoStatus.textContent="This browser does not support video recording. Try the latest Chrome.";return;}
+ const duration=Number(document.getElementById("videoDuration").value),style=document.getElementById("videoStyle").value;
+ videoButton.disabled=true;videoStatus.textContent="Creating your animated video…";videoPreview.style.display="none";videoDownload.style.display="none";
+ const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;const ctx=canvas.getContext("2d");
+ const stream=canvas.captureStream(30);let recorder;
+ const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));
+ try{
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onerror=()=>{videoStatus.textContent="Video recording failed in this browser.";videoButton.disabled=false;};
+  recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});const url=URL.createObjectURL(blob);videoPreview.src=url;videoPreview.style.display="block";videoDownload.href=url;videoDownload.style.display="inline-block";videoStatus.textContent="Video created. Use Download video to save it.";videoButton.disabled=false;stream.getTracks().forEach(t=>t.stop());};
+  const words=prompt.split(/\s+/).filter(Boolean);const title=words.slice(0,9).join(" ");
+  recorder.start();
+  const start=performance.now();
+  function frame(now){const t=(now-start)/1000,progress=Math.min(t/duration,1),w=canvas.width,h=canvas.height;
+   const palettes={cinematic:["#07111f","#263d68","#f0b86c"],neon:["#09051b","#4d147c","#35f0dc"],minimal:["#111827","#334155","#e2e8f0"],nature:["#082b24","#17634b","#b9e6a4"]};const p=palettes[style];
+   const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,p[0]);g.addColorStop(.55,p[1]);g.addColorStop(1,"#050812");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   for(let i=0;i<34;i++){const x=(i*173+Math.sin(t*.7+i)*80+(t*24*(i%3+1)))%w;const y=(i*97+Math.cos(t*.5+i)*50)%h;ctx.globalAlpha=.18+(i%4)*.08;ctx.fillStyle=p[2];ctx.beginPath();ctx.arc(x,y,2+(i%4)*2,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+   ctx.fillStyle="#ffffff18";ctx.fillRect(86,130,w-172,460);
+   ctx.textAlign="center";ctx.fillStyle="#ffffff";ctx.font="bold 58px system-ui";let lines=[];let line="";for(const word of title.split(" ")){const test=line?line+" "+word:word;if(ctx.measureText(test).width>1000){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
+   const shown=lines.slice(0,3);shown.forEach((v,i)=>ctx.fillText(v,w/2,h/2-25+(i-(shown.length-1)/2)*76));
+   ctx.font="24px system-ui";ctx.fillStyle=p[2];ctx.fillText("SHIVA AI  •  "+style.toUpperCase(),w/2,h-170);
+   ctx.fillStyle="#ffffff55";ctx.fillRect(120,h-105,w-240,8);ctx.fillStyle=p[2];ctx.fillRect(120,h-105,(w-240)*progress,8);
+   if(progress<1&&recorder.state==="recording")requestAnimationFrame(frame);else if(recorder.state==="recording")recorder.stop();
+  }
+  requestAnimationFrame(frame);
+ }catch(err){videoStatus.textContent="Could not create video: "+err.message;videoButton.disabled=false;stream.getTracks().forEach(t=>t.stop());}
+});
+
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
 fetch("/api/health").then(r=>r.json()).then(()=>{chatStatus.textContent="Preview only — AI chat is not connected.";send.disabled=true;chatPrompt.disabled=true;chatPrompt.placeholder="AI chat is not enabled in this preview.";imageButton.disabled=true;imagePrompt.disabled=true;imagePrompt.placeholder="Image generation is not enabled in this preview.";}).catch(()=>{chatStatus.textContent="Cannot reach the preview server.";});
 </script></body></html>
