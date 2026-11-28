@@ -14,7 +14,7 @@ h1{font-size:19px;margin:0;letter-spacing:.5px}header p{font-size:12px;color:var
 #chat{flex:1;display:flex;flex-direction:column;gap:13px;padding:20px 2px;overflow:auto;min-height:45vh}
 .welcome{margin:auto;text-align:center;max-width:500px;padding:28px 10px}.spark{font-size:38px;color:#b7aaff}.welcome h2{font-size:27px;margin:10px 0}.welcome p,.sub{color:var(--muted);line-height:1.6}
 .message{max-width:88%;padding:12px 14px;border:1px solid var(--line);border-radius:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#5144a8;border-color:#7567dc;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:#141f32;border-bottom-left-radius:5px}
-.composer,.toolbox{background:#111a2b;border:1px solid var(--line);border-radius:19px;padding:11px;box-shadow:0 12px 38px #0004}
+.composer,.toolbox{background:#111a2b;border:1px solid var(--line);border-radius:19px;padding:11px;box-shadow:0 12px 38px #0004}.attachbar{display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px 8px}.attachbtn{background:#202b42;border:1px solid #40506d;padding:9px 12px;border-radius:11px;font-size:13px}.attachlist{display:flex;gap:9px;flex-wrap:wrap;padding:5px 2px}.attachitem{position:relative;width:92px;background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:5px;overflow:hidden}.attachitem img,.attachitem video{width:100%;height:66px;object-fit:cover;border-radius:6px}.attachitem span{display:block;font-size:10px;overflow-wrap:anywhere;color:var(--muted)}.attachitem button{padding:3px 7px;position:absolute;right:7px;top:7px;background:#8b2945}.message-media{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.message-media img,.message-media video{width:120px;max-height:100px;object-fit:cover;border-radius:8px}
 textarea{width:100%;resize:vertical;min-height:66px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px}
 .actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0}.hint,.status{font-size:11px;color:var(--muted)}
 button{border:0;border-radius:13px;background:linear-gradient(135deg,var(--purple),#4e9dff);color:white;font-weight:700;padding:11px 17px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
@@ -34,7 +34,7 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 </nav>
 <section class="panel active" id="chatPanel">
 <div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Basic SHIVA Assistant · Telugu & English</p></div></div>
-<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="Ask a simple question or try 12 × 8…" rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
+<form class="composer" id="chatForm"><div class="attachbar"><button class="attachbtn" type="button" id="pickPhoto">＋ Photo</button><button class="attachbtn" type="button" id="pickVideo">＋ Video</button><input id="photoFiles" type="file" accept="image/*" multiple hidden><input id="videoFiles" type="file" accept="video/*" multiple hidden></div><div id="attachmentList" class="attachlist" aria-live="polite"></div><textarea id="chatPrompt" placeholder="Ask a simple question or describe your reference photo/video…" rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
 <div class="status" id="chatStatus" role="status">Basic local assistant ready. Not a full AI model.</div>
 </section>
 <section class="panel" id="imagePanel">
@@ -56,8 +56,47 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 const tabs=[...document.querySelectorAll(".tab")];
 tabs.forEach(btn=>btn.addEventListener("click",()=>{if(btn.disabled)return;tabs.forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));}));
 const chat=document.getElementById("chat"),chatForm=document.getElementById("chatForm"),chatPrompt=document.getElementById("chatPrompt"),send=document.getElementById("send"),chatStatus=document.getElementById("chatStatus"),history=[];
+const photoFiles=document.getElementById("photoFiles"),videoFiles=document.getElementById("videoFiles"),attachmentList=document.getElementById("attachmentList");
+let attachments=[];
+document.getElementById("pickPhoto").addEventListener("click",()=>photoFiles.click());
+document.getElementById("pickVideo").addEventListener("click",()=>videoFiles.click());
+function addFiles(fileList,kind){
+ const incoming=[...fileList]; for(const file of incoming){
+  if(attachments.length>=4){chatStatus.textContent="Maximum 4 attachments per message.";break;}
+  if(file.size>20*1024*1024){chatStatus.textContent=file.name+" is over the 20 MB limit.";continue;}
+  if(kind==="photo"&&!file.type.startsWith("image/"))continue;
+  if(kind==="video"&&!file.type.startsWith("video/"))continue;
+  attachments.push({file,url:URL.createObjectURL(file),kind});
+ }
+ renderAttachments();
+}
+function renderAttachments(){
+ attachmentList.replaceChildren();
+ attachments.forEach((item,index)=>{
+  const card=document.createElement("div");card.className="attachitem";
+  const media=document.createElement(item.kind==="photo"?"img":"video");media.src=item.url;if(item.kind==="video"){media.muted=true;media.playsInline=true;}
+  const name=document.createElement("span");name.textContent=item.file.name;
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+item.file.name);
+  remove.addEventListener("click",()=>{URL.revokeObjectURL(item.url);attachments.splice(index,1);renderAttachments();});
+  card.append(media,name,remove);attachmentList.append(card);
+ });
+}
+photoFiles.addEventListener("change",()=>{addFiles(photoFiles.files,"photo");photoFiles.value="";});
+videoFiles.addEventListener("change",()=>{addFiles(videoFiles.files,"video");videoFiles.value="";});
 function addMessage(text,role){document.getElementById("welcome")?.remove();const el=document.createElement("div");el.className="message "+role;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;}
-chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatPrompt.value.trim();if(!text||send.disabled)return;history.push({role:"user",text});addMessage(text,"user");chatPrompt.value="";send.disabled=true;chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"model",text:d.answer});chatStatus.textContent="Ready";}catch(err){pending.textContent=err.message;history.pop();chatStatus.textContent="Please try again later.";}finally{send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;}});
+chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatPrompt.value.trim();if((!text&&!attachments.length)||send.disabled)return;
+ const chosen=attachments.slice();const userBubble=addMessage(text||"Please use these as reference media.", "user");
+ if(chosen.length){const wrap=document.createElement("div");wrap.className="message-media";chosen.forEach(item=>{const el=document.createElement(item.kind==="photo"?"img":"video");el.src=item.url;if(item.kind==="video"){el.controls=true;el.playsInline=true;}wrap.append(el);});userBubble.append(wrap);}
+ chatPrompt.value="";attachments=[];renderAttachments();send.disabled=true;
+ if(chosen.length){
+  const pending=addMessage("Reference files are attached in this chat preview. SHIVA AI's visual AI is not connected yet, so it cannot inspect or edit these photos/videos. The files were previewed locally and were not uploaded to an AI service.", "assistant");
+  chosen.forEach(item=>URL.revokeObjectURL(item.url));chatStatus.textContent="Reference preview only — visual AI not connected.";send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;return;
+ }
+ history.push({role:"user",text});chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"model",text:d.answer});chatStatus.textContent="Ready";}
+ catch(err){pending.textContent=err.message;history.pop();chatStatus.textContent="Please try again later.";}
+ finally{send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;}
+});
 chatPrompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit();}});
 const imageForm=document.getElementById("imageForm"),imagePrompt=document.getElementById("imagePrompt"),imageButton=document.getElementById("imageButton"),imageStatus=document.getElementById("imageStatus"),imageResult=document.getElementById("imageResult");
 imageForm.addEventListener("submit",async e=>{e.preventDefault();const prompt=imagePrompt.value.trim();if(prompt.length<3)return;imageButton.disabled=true;imageStatus.textContent="Creating your image…";imageResult.replaceChildren();try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||"Image generation failed");const img=document.createElement("img");img.src=d.image;img.alt="Image generated from your description";const link=document.createElement("a");link.href=d.image;link.download="shiva-ai-image.png";link.textContent="Save image";link.style.color="#b9b0ff";imageResult.append(img,link);imageStatus.textContent="Image created.";}catch(err){imageStatus.textContent=err.message;}finally{imageButton.disabled=false;}});
