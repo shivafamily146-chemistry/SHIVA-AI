@@ -104,6 +104,5 @@ app.post("/api/video", (_req, res) => {
   res.status(501).json({ error: "Video generation is not enabled yet. It needs a separately configured video provider and may have usage charges." });
 });
 
-app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
 app.listen(port, "0.0.0.0", () => console.log("SHIVA AI listening on port " + port));
