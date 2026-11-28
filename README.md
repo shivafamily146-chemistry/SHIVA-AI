@@ -1,47 +1,39 @@
 # SHIVA AI
 
-A responsive Telugu/English AI web app starter using Node.js, Express, and Google's Gemini API.
+A mobile-friendly Telugu/English AI assistant interface preview built with Node.js and Express.
 
-## Included
+## Current status
 
-- Mobile-friendly chat UI
-- Telugu and English chat responses
-- Text-to-image generation using Gemini image generation
-- Server-side API key handling (the key is never sent to the browser)
-- Basic request limits and input validation
-- Video tab marked unavailable until a video provider is configured
+This repository contains a working website shell and preview interface. It is **not yet a functioning AI service**.
 
-## Requirements
+- Responsive chat-style interface
+- Telugu and English branding
+- Image and video feature previews
+- Express server and health endpoint
+- Basic browser security headers
+- Render deployment blueprint and Dockerfile
 
-- Node.js 22+
-- A Gemini API key managed by an eligible adult account holder
-- A Node.js hosting service for public deployment
+The chat, image, and video generation endpoints intentionally return an unavailable response. No API keys are needed or accepted in this preview.
 
-## Run locally
+## Run the preview
 
-1. Copy `.env.example` to `.env`.
-2. Set `GEMINI_API_KEY` in the private `.env` file.
-3. Run `npm install`.
-4. Run `npm start`.
-5. Open `http://localhost:3000`.
+1. Install Node.js 22 or newer.
+2. Run `npm install`.
+3. Run `npm start`.
+4. Open `http://localhost:3000`.
 
-Never commit `.env`, paste API keys into chat, or expose keys in screenshots or browser JavaScript.
+## Deploy
 
-## Environment variables
+The repository includes `render.yaml` for a free Render web-service preview. Connect the repository in Render and deploy the blueprint. Free services may sleep after inactivity and take time to wake up. See Render's free service limitations.
 
-- `GEMINI_API_KEY` — required, private server-side secret.
-- `GEMINI_CHAT_MODEL` — optional; defaults to `gemini-3.5-flash`.
-- `GEMINI_IMAGE_MODEL` — optional; defaults to `gemini-nano-banana-2.1`.
-- `PORT` — optional; defaults to 3000.
+GitHub Pages cannot run this Node.js server.
 
-## Deployment
+## AI provider note
 
-This project needs a Node.js server. GitHub Pages alone cannot run `server.js`. Deploy to a Node.js host and add `GEMINI_API_KEY` through that host's private environment-variable settings. Do not put the key in GitHub files.
+Do not add a Gemini API key to this project. Google's Gemini API additional terms state that API users must be at least 18 and that API clients must not be directed to, or likely to be accessed by, people under 18. A suitable provider and compliant audience/use case must be established before enabling AI features.
 
-## Video generation
+Video generation also needs a separately supported provider and may have usage charges. No unlimited free AI generation is promised.
 
-Video generation is intentionally not enabled in this starter. It requires a separate provider configuration, eligible account access, storage/hosting decisions, and may incur usage charges. Do not assume it is free or available on every account.
+## Security
 
-## Costs and limits
-
-GitHub repository hosting does not pay for AI inference. Model access, quotas, and charges depend on the provider and account. No unlimited free usage is promised.
+Never commit passwords, API keys, or other private credentials to this public repository.
