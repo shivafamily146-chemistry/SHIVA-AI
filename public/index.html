@@ -93,7 +93,7 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
   chatStatus.textContent="Reference preview only — files remain visible in this chat until you close the page. Visual AI is not connected.";send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;return;
  }
  history.push({role:"user",text});chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"model",text:d.answer});chatStatus.textContent="Ready";}
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"assistant",text:d.answer});chatStatus.textContent="Ready";}
  catch(err){pending.textContent=err.message;history.pop();chatStatus.textContent="Please try again later.";}
  finally{send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;}
 });
@@ -134,5 +134,5 @@ videoForm.addEventListener("submit",async e=>{
 });
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
-fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"Basic local assistant ready. Not a full AI model.":"Chat service unavailable.";}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
+fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"AI chat connected.":"Demo mode — AI provider key is not configured yet.";}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
 
