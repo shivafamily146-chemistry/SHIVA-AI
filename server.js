@@ -18,7 +18,7 @@ app.use(express.json({ limit: "16kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, mode: "basic-local-assistant", chatConfigured: true, imageConfigured: false, videoConfigured: false });
+  res.json({ ok: true, mode: "basic-local-assistant", chatConfigured: false, basicAssistantAvailable: true, imageConfigured: false, videoConfigured: false, visionConfigured: false, mediaUploadConfigured: false });
 });
 
 // A small deterministic helper, not a generative AI model.
