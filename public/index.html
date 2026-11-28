@@ -89,7 +89,8 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
  if(chosen.length){const wrap=document.createElement("div");wrap.className="message-media";chosen.forEach(item=>{const el=document.createElement(item.kind==="photo"?"img":"video");el.src=item.url;if(item.kind==="video"){el.controls=true;el.playsInline=true;}wrap.append(el);});userBubble.append(wrap);}
  chatPrompt.value="";attachments=[];renderAttachments();send.disabled=true;
  const photos=chosen.filter(x=>x.kind==="photo"), videos=chosen.filter(x=>x.kind==="video");
- const images=await Promise.all(photos.map(x=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read photo."));reader.readAsDataURL(x.file);})));
+ let images=[];
+ try{images=await Promise.all(photos.map(x=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read photo."));reader.readAsDataURL(x.file);})));}catch(err){chatStatus.textContent=err.message;send.disabled=false;return;}
  const userText=text|| (photos.length?"Please describe these photos.":"Please review these files.");
  history.push({role:"user",text:userText,images});
  chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
