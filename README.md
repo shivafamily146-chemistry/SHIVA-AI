@@ -1,6 +1,6 @@
 # SHIVA AI
 
-A mobile-friendly Telugu/English AI assistant interface preview built with Node.js and Express.
+A mobile-friendly Telugu/English AI assistant interface preview built with Node.js and Express. The website is also configured as an installable Progressive Web App (PWA) with an offline-cached app shell.
 
 ## Current status
 
@@ -10,6 +10,8 @@ This repository contains a working website shell and preview interface. It is **
 - Telugu and English branding
 - Image and video feature previews
 - Express server and health endpoint
+- Installable PWA manifest and app icon
+- Offline-cached website shell (API calls are not cached)
 - Basic browser security headers
 - Render deployment blueprint and Dockerfile
 
@@ -21,6 +23,12 @@ The chat, image, and video generation endpoints intentionally return an unavaila
 2. Run `npm install`.
 3. Run `npm start`.
 4. Open `http://localhost:3000`.
+
+## Live preview
+
+https://shiva-ai-mf70.onrender.com
+
+The Render free instance may sleep after inactivity. The offline cache stores only the website shell; AI generation is not available offline.
 
 ## Deploy
 
