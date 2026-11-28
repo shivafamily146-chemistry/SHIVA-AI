@@ -28,8 +28,8 @@ app.get("/api/health", (_req, res) => {
     imageConfigured: Boolean(POLLINATIONS_API_KEY),
     basicAssistantAvailable: true,
     videoConfigured: false,
-    visionConfigured: false,
-    mediaUploadConfigured: false
+    visionConfigured: Boolean(POLLINATIONS_API_KEY),
+    mediaUploadConfigured: Boolean(POLLINATIONS_API_KEY)
   });
 });
 
