@@ -1,108 +1,33 @@
-import "dotenv/config";
 import express from "express";
-import { GoogleGenAI } from "@google/genai";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ai = () => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const buckets = new Map();
 
 app.disable("x-powered-by");
-app.use((req, res, next) => {
+app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });
-app.use(express.json({ limit: "64kb" }));
-
-function rateLimit(kind, max, windowMs) {
-  return (req, res, next) => {
-    const key = kind + ":" + (req.ip || req.socket.remoteAddress || "unknown");
-    const now = Date.now();
-    let item = buckets.get(key);
-    if (!item || now > item.until) item = { count: 0, until: now + windowMs };
-    item.count += 1;
-    buckets.set(key, item);
-    if (buckets.size > 5000) {
-      for (const [k, v] of buckets) if (now > v.until) buckets.delete(k);
-    }
-    if (item.count > max) return res.status(429).json({ error: "Too many requests. Please wait a little and try again." });
-    next();
-  };
-}
-
+app.use(express.json({ limit: "16kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, chatConfigured: Boolean(process.env.GEMINI_API_KEY), imageConfigured: Boolean(process.env.GEMINI_API_KEY), videoConfigured: false });
+  res.json({ ok: true, mode: "preview", chatConfigured: false, imageConfigured: false, videoConfigured: false });
 });
 
-app.post("/api/chat", rateLimit("chat", 20, 10 * 60 * 1000), async (req, res) => {
-  try {
-    if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "AI service has not been configured by the site owner yet." });
-    const messages = req.body?.messages;
-    if (!Array.isArray(messages) || messages.length < 1 || messages.length > 20) {
-      return res.status(400).json({ error: "Please send between 1 and 20 chat messages." });
-    }
-    const contents = messages
-      .filter((m) => ["user", "model"].includes(m?.role) && typeof m?.text === "string")
-      .map((m) => ({ role: m.role, parts: [{ text: m.text.trim().slice(0, 4000) }] }))
-      .filter((m) => m.parts[0].text.length > 0);
-    if (!contents.length || contents[contents.length - 1].role !== "user") {
-      return res.status(400).json({ error: "Your latest message is missing." });
-    }
-    const result = await ai().models.generateContent({
-      model: process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash",
-      contents,
-      config: {
-        systemInstruction: "You are SHIVA AI, a helpful and accurate assistant. Reply in the language the user uses, including Telugu or English. Be concise, age-appropriate, and honest when uncertain."
-      }
-    });
-    const answer = result.text?.trim();
-    if (!answer) return res.status(502).json({ error: "The AI returned an empty answer. Please try again." });
-    res.json({ answer });
-  } catch (error) {
-    console.error("Chat error:", error?.message || error);
-    res.status(502).json({ error: "The AI service could not answer. Check the server configuration and try again." });
-  }
+const unavailable = (_req, res) => res.status(503).json({
+  error: "This is a preview build. AI generation is not connected."
 });
+app.post("/api/chat", unavailable);
+app.post("/api/image", unavailable);
+app.post("/api/video", unavailable);
 
-app.post("/api/image", rateLimit("image", 4, 10 * 60 * 1000), async (req, res) => {
-  try {
-    if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: "Image generation has not been configured by the site owner yet." });
-    const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
-    if (prompt.length < 3 || prompt.length > 1200) return res.status(400).json({ error: "Enter an image description between 3 and 1,200 characters." });
-
-    const result = await ai().models.generateContent({
-      model: process.env.GEMINI_IMAGE_MODEL || "gemini-nano-banana-2.1",
-      contents: prompt,
-      config: { responseModalities: ["TEXT", "IMAGE"] }
-    });
-    const parts = result.candidates?.[0]?.content?.parts || [];
-    const imagePart = parts.find((part) => part.inlineData?.data);
-    if (!imagePart) return res.status(502).json({ error: "No image was returned. Try a different prompt." });
-    const mimeType = imagePart.inlineData.mimeType || "image/png";
-    if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
-      return res.status(502).json({ error: "The image format returned by the provider is not supported." });
-    }
-    res.json({
-      image: "data:" + mimeType + ";base64," + imagePart.inlineData.data,
-      caption: parts.find((part) => part.text)?.text || "Generated by SHIVA AI"
-    });
-  } catch (error) {
-    console.error("Image error:", error?.message || error);
-    res.status(502).json({ error: "Image generation failed. The model may be unavailable or the account may have no remaining quota." });
-  }
+app.listen(port, "0.0.0.0", () => {
+  console.log("SHIVA AI preview is listening on port " + port);
 });
-
-app.post("/api/video", (_req, res) => {
-  res.status(501).json({ error: "Video generation is not enabled yet. It needs a separately configured video provider and may have usage charges." });
-});
-
-
-app.listen(port, "0.0.0.0", () => console.log("SHIVA AI listening on port " + port));
