@@ -33,9 +33,9 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 <button class="tab" data-tab="videoPanel">▶ Video Creator</button>
 </nav>
 <section class="panel active" id="chatPanel">
-<div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Interface preview only. AI chat is not connected yet.</p></div></div>
-<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="AI chat is not enabled in this preview." rows="2" aria-label="Message" disabled></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit" disabled>Send ↑</button></div></form>
-<div class="status" id="chatStatus" role="status">Preview only — AI chat is not connected.</div>
+<div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Basic SHIVA Assistant · Telugu & English</p></div></div>
+<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="Ask a simple question or try 12 × 8…" rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
+<div class="status" id="chatStatus" role="status">Basic local assistant ready. Not a full AI model.</div>
 </section>
 <section class="panel" id="imagePanel">
 <div class="toolbox"><h2>Image generation</h2><p>Describe a safe image you want SHIVA AI to create.</p>
@@ -95,5 +95,4 @@ videoForm.addEventListener("submit",async e=>{
 });
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
-fetch("/api/health").then(r=>r.json()).then(()=>{chatStatus.textContent="Preview only — AI chat is not connected.";send.disabled=true;chatPrompt.disabled=true;chatPrompt.placeholder="AI chat is not enabled in this preview.";imageButton.disabled=true;imagePrompt.disabled=true;imagePrompt.placeholder="Image generation is not enabled in this preview.";}).catch(()=>{chatStatus.textContent="Cannot reach the preview server.";});
-</script></body></html>
+fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"Basic local assistant ready. Not a full AI model.":"Chat service unavailable.";}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
