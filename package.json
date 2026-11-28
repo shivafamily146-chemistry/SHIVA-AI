@@ -2,7 +2,7 @@
   "name": "shiva-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "A mobile-friendly Telugu and English AI chat starter.",
+  "description": "A mobile-friendly SHIVA AI interface preview.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -12,8 +12,6 @@
     "dev": "node --watch server.js"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
-    "dotenv": "^16.4.7",
     "express": "^5.1.0"
   }
 }
