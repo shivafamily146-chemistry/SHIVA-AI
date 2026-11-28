@@ -71,7 +71,7 @@ app.post("/api/chat", async (req, res) => {
     const content = [{ type: "text", text: item.text.slice(0, 4000) }];
     if (item === last && item.role === "user" && Array.isArray(item.images)) {
       for (const image of item.images.slice(0, 4)) {
-        if (typeof image !== "string" || !/^data:image\\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 4_300_000) continue;
+        if (typeof image !== "string" || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 4_300_000) continue;
         content.push({ type: "image_url", image_url: { url: image, detail: "high" } });
       }
     }
