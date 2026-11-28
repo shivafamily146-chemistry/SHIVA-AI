@@ -35,12 +35,12 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 <section class="panel active" id="chatPanel">
 <div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Ask anything in Telugu or English. SHIVA AI is ready to help.</p></div></div>
 <form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="Message SHIVA AI..." rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
-<div class="status" id="chatStatus" role="status">Checking service…</div>
+<div class="status" id="chatStatus" role="status">Preview only — AI chat is not connected.</div>
 </section>
 <section class="panel" id="imagePanel">
 <div class="toolbox"><h2>Image generation</h2><p>Describe a safe image you want SHIVA AI to create.</p>
 <form id="imageForm"><textarea id="imagePrompt" placeholder="Example: A futuristic city at sunset, cinematic 3D art..." maxlength="1200" required></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit">Create image ✨</button></div></form>
-<div class="status" id="imageStatus" role="status"></div><div id="imageResult"></div></div>
+<div class="status" id="imageStatus" role="status">Preview only — image generation is not connected.</div><div id="imageResult"></div></div>
 </section>
 <section class="panel" id="videoPanel"><div class="videoNote"><div class="spark">▶</div><h2>Video generation</h2><p>Video generation is not connected yet. It requires a separate provider, account configuration, and may involve charges. This button stays unavailable until that setup is completed.</p></div></section>
 <footer>SHIVA AI · AI responses can be inaccurate. Check important information.</footer>
@@ -54,5 +54,5 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
 chatPrompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit();}});
 const imageForm=document.getElementById("imageForm"),imagePrompt=document.getElementById("imagePrompt"),imageButton=document.getElementById("imageButton"),imageStatus=document.getElementById("imageStatus"),imageResult=document.getElementById("imageResult");
 imageForm.addEventListener("submit",async e=>{e.preventDefault();const prompt=imagePrompt.value.trim();if(prompt.length<3)return;imageButton.disabled=true;imageStatus.textContent="Creating your image…";imageResult.replaceChildren();try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||"Image generation failed");const img=document.createElement("img");img.src=d.image;img.alt="Image generated from your description";const link=document.createElement("a");link.href=d.image;link.download="shiva-ai-image.png";link.textContent="Save image";link.style.color="#b9b0ff";imageResult.append(img,link);imageStatus.textContent="Image created.";}catch(err){imageStatus.textContent=err.message;}finally{imageButton.disabled=false;}});
-fetch("/api/health").then(r=>r.json()).then(s=>{chatStatus.textContent=s.chatConfigured?"AI service connected.":"Waiting for the site owner to configure the AI service.";}).catch(()=>{chatStatus.textContent="Cannot reach the server."});
+fetch("/api/health").then(r=>r.json()).then(()=>{chatStatus.textContent="Preview only — AI chat is not connected.";send.disabled=true;chatPrompt.disabled=true;chatPrompt.placeholder="AI chat is not enabled in this preview.";imageButton.disabled=true;imagePrompt.disabled=true;imagePrompt.placeholder="Image generation is not enabled in this preview.";}).catch(()=>{chatStatus.textContent="Cannot reach the preview server.";});
 </script></body></html>
