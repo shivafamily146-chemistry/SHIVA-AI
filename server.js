@@ -6,7 +6,7 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const POLLINATIONS_API_KEY = process.env.POLLINATIONS_API_KEY;
-const POLLINATIONS_TEXT_MODEL = process.env.POLLINATIONS_TEXT_MODEL || "openai/gpt-5.4-nano";
+const POLLINATIONS_TEXT_MODEL = process.env.POLLINATIONS_TEXT_MODEL;
 
 app.disable("x-powered-by");
 app.use((_req, res, next) => {
@@ -23,7 +23,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     mode: POLLINATIONS_API_KEY ? "pollinations-ai" : "basic-local-assistant",
-    chatConfigured: Boolean(POLLINATIONS_API_KEY),
+    chatConfigured: Boolean(POLLINATIONS_API_KEY && POLLINATIONS_TEXT_MODEL),
     basicAssistantAvailable: true,
     imageConfigured: false,
     videoConfigured: false,
@@ -61,7 +61,7 @@ app.post("/api/chat", async (req, res) => {
     return res.status(413).json({ error: "Message is too long. Keep it under 2,000 characters." });
   }
 
-  if (!POLLINATIONS_API_KEY) {
+  if (!POLLINATIONS_API_KEY || !POLLINATIONS_TEXT_MODEL) {
     return res.json({ answer: replyTo(last.text), mode: "basic-local-assistant", configured: false });
   }
 
