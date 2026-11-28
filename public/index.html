@@ -39,8 +39,8 @@ footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
 </section>
 <section class="panel" id="imagePanel">
 <div class="toolbox"><h2>Image generation</h2><p>Describe a safe image you want SHIVA AI to create.</p>
-<form id="imageForm"><textarea id="imagePrompt" placeholder="Image generation is not enabled in this preview." maxlength="1200" required disabled></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit" disabled>Create image ✨</button></div></form>
-<div class="status" id="imageStatus" role="status">Preview only — image generation is not connected.</div><div id="imageResult"></div></div>
+<form id="imageForm"><textarea id="imagePrompt" placeholder="Describe an image you want SHIVA AI to generate." maxlength="1200" required disabled></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit" disabled>Create image ✨</button></div></form>
+<div class="status" id="imageStatus" role="status">Waiting for server configuration…</div><div id="imageResult"></div></div>
 </section>
 <section class="panel" id="videoPanel">
 <div class="toolbox"><h2>Video Creator</h2><p>Create a short animated video from your text prompt directly in your browser. It works without an API key; this is a template-based creator, not an AI video model.</p>
@@ -63,7 +63,7 @@ document.getElementById("pickVideo").addEventListener("click",()=>videoFiles.cli
 function addFiles(fileList,kind){
  const incoming=[...fileList]; for(const file of incoming){
   if(attachments.length>=4){chatStatus.textContent="Maximum 4 attachments per message.";break;}
-  if(file.size>20*1024*1024){chatStatus.textContent=file.name+" is over the 20 MB limit.";continue;}
+  if(file.size>(kind==="photo"?2:20)*1024*1024){chatStatus.textContent=file.name+(kind==="photo"?" is over the 2 MB photo limit.":" is over the 20 MB video limit.");continue;}
   if(kind==="photo"&&!file.type.startsWith("image/"))continue;
   if(kind==="video"&&!file.type.startsWith("video/"))continue;
   attachments.push({file,url:URL.createObjectURL(file),kind});
@@ -88,11 +88,13 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
  const chosen=attachments.slice();const userBubble=addMessage(text||"Please use these as reference media.", "user");
  if(chosen.length){const wrap=document.createElement("div");wrap.className="message-media";chosen.forEach(item=>{const el=document.createElement(item.kind==="photo"?"img":"video");el.src=item.url;if(item.kind==="video"){el.controls=true;el.playsInline=true;}wrap.append(el);});userBubble.append(wrap);}
  chatPrompt.value="";attachments=[];renderAttachments();send.disabled=true;
- if(chosen.length){
-  const pending=addMessage("Reference files are attached in this chat preview. SHIVA AI's visual AI is not connected yet, so it cannot inspect or edit these photos/videos. The files were previewed locally and were not uploaded to an AI service.", "assistant");
-  chatStatus.textContent="Reference preview only — files remain visible in this chat until you close the page. Visual AI is not connected.";send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;return;
- }
- history.push({role:"user",text});chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
+ const photos=chosen.filter(x=>x.kind==="photo"), videos=chosen.filter(x=>x.kind==="video");
+ const images=await Promise.all(photos.map(x=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read photo."));reader.readAsDataURL(x.file);})));
+ const userText=text|| (photos.length?"Please describe these photos.":"Please review these files.");
+ history.push({role:"user",text:userText,images});
+ chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");
+ if(videos.length){chatStatus.textContent="Video files are previewed only; video understanding is not enabled yet.";}
+ 
  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"assistant",text:d.answer});chatStatus.textContent="Ready";}
  catch(err){pending.textContent=err.message;history.pop();chatStatus.textContent="Please try again later.";}
  finally{send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;}
@@ -134,5 +136,5 @@ videoForm.addEventListener("submit",async e=>{
 });
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
-fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"AI chat connected.":"Demo mode — AI provider key is not configured yet.";}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
+fetch("/api/health").then(r=>r.json()).then(d=>{chatStatus.textContent=d.chatConfigured?"AI chat ready.":"Demo mode — AI provider key is not configured yet.";if(d.imageConfigured){imagePrompt.disabled=false;imageButton.disabled=false;imageStatus.textContent="Image generation ready."; }else{imageStatus.textContent="Image AI needs server provider access.";}}).catch(()=>{chatStatus.textContent="Cannot reach the server. Refresh after the site wakes up.";});</script></body></html>
 
