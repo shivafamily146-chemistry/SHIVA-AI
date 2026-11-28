@@ -1,102 +1,58 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d18">
-  <title>SHIVA AI</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#263248;--muted:#9aa8bd;--text:#f4f7fb;--accent:#8b7cff}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20204a 0,#090d18 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
-    .app{width:min(100%,850px);min-height:100vh;display:flex;flex-direction:column;padding:18px 14px 14px}
-    header{display:flex;align-items:center;gap:12px;padding:8px 4px 18px;border-bottom:1px solid #ffffff17}
-    .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#7667ff,#23c6c8);font-weight:900;font-size:19px}
-    h1{font-size:19px;margin:0;letter-spacing:.4px}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
-    #chat{flex:1;display:flex;flex-direction:column;gap:14px;padding:22px 2px;overflow:auto}
-    .welcome{margin:auto;text-align:center;max-width:480px;padding:24px 10px}.welcome .spark{font-size:38px}.welcome h2{font-size:27px;margin:12px 0 8px}.welcome p{color:var(--muted);line-height:1.6;margin:0}
-    .message{max-width:88%;padding:12px 14px;border:1px solid var(--line);border-radius:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-    .user{align-self:flex-end;background:#5144a8;border-color:#7567dc;border-bottom-right-radius:5px}
-    .assistant{align-self:flex-start;background:#141d2d;border-bottom-left-radius:5px}
-    .composer{background:#111827;border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 10px 40px #0005}
-    textarea{width:100%;resize:none;min-height:48px;max-height:150px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px}
-    .bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0}
-    .hint{font-size:11px;color:var(--muted)}button{border:0;border-radius:13px;background:linear-gradient(135deg,#7667ff,#4e9dff);color:white;font-weight:700;padding:11px 18px;cursor:pointer}
-    button:disabled{opacity:.55;cursor:wait}.status{font-size:12px;color:var(--muted);min-height:18px;padding:7px 4px 0}
-    @media(min-width:650px){.app{padding:24px}.message{max-width:78%}}
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19">
+<title>SHIVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--line:#273650;--muted:#a0aec4;--text:#f5f7ff;--purple:#8977ff;--cyan:#40d6cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30306b 0,transparent 55%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{width:min(100%,900px);min-height:100vh;margin:auto;display:flex;flex-direction:column;padding:16px 14px}
+header{display:flex;align-items:center;gap:12px;padding:8px 2px 16px;border-bottom:1px solid #ffffff19}.logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--cyan));font-weight:900;font-size:21px;box-shadow:0 5px 24px #8977ff55}
+h1{font-size:19px;margin:0;letter-spacing:.5px}header p{font-size:12px;color:var(--muted);margin:3px 0 0}.tabs{display:flex;gap:8px;padding:15px 0 4px;overflow:auto}
+.tab{background:#141e31;border:1px solid var(--line);color:var(--muted);padding:9px 15px;border-radius:13px;white-space:nowrap;font-weight:650}.tab.active{background:#302b62;border-color:#7668e6;color:#fff}.tab:disabled{opacity:.45}
+.panel{display:none;flex:1;min-height:55vh}.panel.active{display:flex;flex-direction:column}
+#chat{flex:1;display:flex;flex-direction:column;gap:13px;padding:20px 2px;overflow:auto;min-height:45vh}
+.welcome{margin:auto;text-align:center;max-width:500px;padding:28px 10px}.spark{font-size:38px;color:#b7aaff}.welcome h2{font-size:27px;margin:10px 0}.welcome p,.sub{color:var(--muted);line-height:1.6}
+.message{max-width:88%;padding:12px 14px;border:1px solid var(--line);border-radius:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#5144a8;border-color:#7567dc;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:#141f32;border-bottom-left-radius:5px}
+.composer,.toolbox{background:#111a2b;border:1px solid var(--line);border-radius:19px;padding:11px;box-shadow:0 12px 38px #0004}
+textarea{width:100%;resize:vertical;min-height:66px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0}.hint,.status{font-size:11px;color:var(--muted)}
+button{border:0;border-radius:13px;background:linear-gradient(135deg,var(--purple),#4e9dff);color:white;font-weight:700;padding:11px 17px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.status{min-height:20px;padding:8px 4px}.toolbox{margin-top:18px}.toolbox h2{margin:2px 0 8px;font-size:21px}.toolbox p{margin:0 0 12px;color:var(--muted);line-height:1.5}
+#imageResult{margin-top:16px;display:grid;gap:10px}#imageResult img{width:100%;max-height:560px;object-fit:contain;border-radius:15px;border:1px solid var(--line);background:#0b1020}
+.videoNote{margin:auto;text-align:center;padding:28px 12px;max-width:520px}.videoNote h2{font-size:24px}.videoNote p{color:var(--muted);line-height:1.6}
+footer{color:#8290a8;font-size:11px;text-align:center;padding:14px 0 4px}
+@media(min-width:650px){.app{padding:22px}.message{max-width:78%}.panel{min-height:65vh}}
+</style>
 </head>
-<body>
-  <main class="app">
-    <header>
-      <div class="logo">S</div>
-      <div><h1>SHIVA AI</h1><p>Your AI assistant · Telugu & English</p></div>
-    </header>
-    <section id="chat" aria-live="polite">
-      <div class="welcome" id="welcome">
-        <div class="spark">✦</div>
-        <h2>What can I help with?</h2>
-        <p>Ask a question in Telugu or English. Your conversation starts here.</p>
-      </div>
-    </section>
-    <form class="composer" id="form">
-      <textarea id="prompt" placeholder="Message SHIVA AI..." rows="2" aria-label="Your message"></textarea>
-      <div class="bottom"><span class="hint">Enter to send · Shift + Enter for a new line</span><button id="send" type="submit">Send ↑</button></div>
-    </form>
-    <div class="status" id="status" role="status">Connect your private Gemini API key to enable AI replies.</div>
-  </main>
+<body><main class="app">
+<header><div class="logo">S</div><div><h1>SHIVA AI</h1><p>Your assistant · Telugu & English</p></div></header>
+<nav class="tabs" aria-label="AI tools">
+<button class="tab active" data-tab="chatPanel">✦ Chat</button>
+<button class="tab" data-tab="imagePanel">▧ Image</button>
+<button class="tab" data-tab="videoPanel" disabled title="Not configured yet">▶ Video · Soon</button>
+</nav>
+<section class="panel active" id="chatPanel">
+<div id="chat" aria-live="polite"><div class="welcome" id="welcome"><div class="spark">✦</div><h2>What can I help with?</h2><p>Ask anything in Telugu or English. SHIVA AI is ready to help.</p></div></div>
+<form class="composer" id="chatForm"><textarea id="chatPrompt" placeholder="Message SHIVA AI..." rows="2" aria-label="Message"></textarea><div class="actions"><span class="hint">Enter to send · Shift + Enter for new line</span><button id="send" type="submit">Send ↑</button></div></form>
+<div class="status" id="chatStatus" role="status">Checking service…</div>
+</section>
+<section class="panel" id="imagePanel">
+<div class="toolbox"><h2>Image generation</h2><p>Describe a safe image you want SHIVA AI to create.</p>
+<form id="imageForm"><textarea id="imagePrompt" placeholder="Example: A futuristic city at sunset, cinematic 3D art..." maxlength="1200" required></textarea><div class="actions"><span class="hint">Up to 1,200 characters</span><button id="imageButton" type="submit">Create image ✨</button></div></form>
+<div class="status" id="imageStatus" role="status"></div><div id="imageResult"></div></div>
+</section>
+<section class="panel" id="videoPanel"><div class="videoNote"><div class="spark">▶</div><h2>Video generation</h2><p>Video generation is not connected yet. It requires a separate provider, account configuration, and may involve charges. This button stays unavailable until that setup is completed.</p></div></section>
+<footer>SHIVA AI · AI responses can be inaccurate. Check important information.</footer>
+</main>
 <script>
-  const chat = document.getElementById("chat");
-  const form = document.getElementById("form");
-  const promptBox = document.getElementById("prompt");
-  const send = document.getElementById("send");
-  const statusBox = document.getElementById("status");
-  const history = [];
-
-  function addMessage(text, role) {
-    document.getElementById("welcome")?.remove();
-    const el = document.createElement("div");
-    el.className = "message " + role;
-    el.textContent = text;
-    chat.appendChild(el);
-    chat.scrollTop = chat.scrollHeight;
-    return el;
-  }
-
-  async function submitMessage() {
-    const text = promptBox.value.trim();
-    if (!text || send.disabled) return;
-    history.push({ role: "user", text });
-    addMessage(text, "user");
-    promptBox.value = "";
-    send.disabled = true;
-    statusBox.textContent = "SHIVA AI is thinking...";
-    const pending = addMessage("Thinking…", "assistant");
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Request failed");
-      pending.textContent = data.answer;
-      history.push({ role: "model", text: data.answer });
-      statusBox.textContent = "Ready";
-    } catch (error) {
-      pending.textContent = error.message;
-      history.pop();
-      statusBox.textContent = "Please check the server setup and try again.";
-    } finally {
-      send.disabled = false;
-      promptBox.focus();
-      chat.scrollTop = chat.scrollHeight;
-    }
-  }
-
-  form.addEventListener("submit", (event) => { event.preventDefault(); submitMessage(); });
-  promptBox.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitMessage(); }
-  });
-</script>
-</body>
-</html>
+const tabs=[...document.querySelectorAll(".tab")];
+tabs.forEach(btn=>btn.addEventListener("click",()=>{if(btn.disabled)return;tabs.forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));}));
+const chat=document.getElementById("chat"),chatForm=document.getElementById("chatForm"),chatPrompt=document.getElementById("chatPrompt"),send=document.getElementById("send"),chatStatus=document.getElementById("chatStatus"),history=[];
+function addMessage(text,role){document.getElementById("welcome")?.remove();const el=document.createElement("div");el.className="message "+role;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;}
+chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatPrompt.value.trim();if(!text||send.disabled)return;history.push({role:"user",text});addMessage(text,"user");chatPrompt.value="";send.disabled=true;chatStatus.textContent="Thinking…";const pending=addMessage("Thinking…","assistant");try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");pending.textContent=d.answer;history.push({role:"model",text:d.answer});chatStatus.textContent="Ready";}catch(err){pending.textContent=err.message;history.pop();chatStatus.textContent="Please try again later.";}finally{send.disabled=false;chatPrompt.focus();chat.scrollTop=chat.scrollHeight;}});
+chatPrompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit();}});
+const imageForm=document.getElementById("imageForm"),imagePrompt=document.getElementById("imagePrompt"),imageButton=document.getElementById("imageButton"),imageStatus=document.getElementById("imageStatus"),imageResult=document.getElementById("imageResult");
+imageForm.addEventListener("submit",async e=>{e.preventDefault();const prompt=imagePrompt.value.trim();if(prompt.length<3)return;imageButton.disabled=true;imageStatus.textContent="Creating your image…";imageResult.replaceChildren();try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||"Image generation failed");const img=document.createElement("img");img.src=d.image;img.alt="Image generated from your description";const link=document.createElement("a");link.href=d.image;link.download="shiva-ai-image.png";link.textContent="Save image";link.style.color="#b9b0ff";imageResult.append(img,link);imageStatus.textContent="Image created.";}catch(err){imageStatus.textContent=err.message;}finally{imageButton.disabled=false;}});
+fetch("/api/health").then(r=>r.json()).then(s=>{chatStatus.textContent=s.chatConfigured?"AI service connected.":"Waiting for the site owner to configure the AI service.";}).catch(()=>{chatStatus.textContent="Cannot reach the server."});
+</script></body></html>
