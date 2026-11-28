@@ -1,43 +1,47 @@
 # SHIVA AI
 
-A mobile-friendly Telugu and English AI chat starter using Node.js, Express, and Google's Gemini API.
+A responsive Telugu/English AI web app starter using Node.js, Express, and Google's Gemini API.
 
-## Current features
+## Included
 
-- Responsive chat interface for phones and desktops
-- Telugu and English conversation support
-- Chat context sent to the AI
-- Gemini API key stays on the server (never put it in browser code)
+- Mobile-friendly chat UI
+- Telugu and English chat responses
+- Text-to-image generation using Gemini image generation
+- Server-side API key handling (the key is never sent to the browser)
+- Basic request limits and input validation
+- Video tab marked unavailable until a video provider is configured
+
+## Requirements
+
+- Node.js 22+
+- A Gemini API key managed by an eligible adult account holder
+- A Node.js hosting service for public deployment
 
 ## Run locally
 
-1. Install Node.js 20 or newer.
-2. Copy `.env.example` to `.env`.
-3. Put your Gemini API key in the `GEMINI_API_KEY` value in `.env`.
-4. Keep `.env` private. It is ignored by Git and must never be committed.
-5. Run:
+1. Copy `.env.example` to `.env`.
+2. Set `GEMINI_API_KEY` in the private `.env` file.
+3. Run `npm install`.
+4. Run `npm start`.
+5. Open `http://localhost:3000`.
 
-   ```bash
-   npm install
-   npm start
-   ```
-
-6. Open `http://localhost:3000`.
+Never commit `.env`, paste API keys into chat, or expose keys in screenshots or browser JavaScript.
 
 ## Environment variables
 
-- `GEMINI_API_KEY` — required; configure as a private environment variable on your hosting provider.
+- `GEMINI_API_KEY` — required, private server-side secret.
+- `GEMINI_CHAT_MODEL` — optional; defaults to `gemini-3.5-flash`.
+- `GEMINI_IMAGE_MODEL` — optional; defaults to `gemini-nano-banana-2.1`.
 - `PORT` — optional; defaults to 3000.
 
-## Important
+## Deployment
 
-The chat backend needs a valid Gemini API key and a server host. GitHub Pages alone can host static files but cannot run this Node.js backend. API usage may have limits or costs depending on the account and model. Never share your API key in chat, screenshots, or public GitHub files.
+This project needs a Node.js server. GitHub Pages alone cannot run `server.js`. Deploy to a Node.js host and add `GEMINI_API_KEY` through that host's private environment-variable settings. Do not put the key in GitHub files.
 
-## Roadmap
+## Video generation
 
-- Image generation after choosing a supported image model/provider
-- Video generation after choosing a supported video model/provider
-- Chat history and optional voice features
-- Deployment with a separate Node.js backend host
+Video generation is intentionally not enabled in this starter. It requires a separate provider configuration, eligible account access, storage/hosting decisions, and may incur usage charges. Do not assume it is free or available on every account.
 
-Image and video generation are not enabled in this starter yet; availability and free quotas depend on the selected provider.
+## Costs and limits
+
+GitHub repository hosting does not pay for AI inference. Model access, quotas, and charges depend on the provider and account. No unlimited free usage is promised.
