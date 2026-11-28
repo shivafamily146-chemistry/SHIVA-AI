@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><meta name="description" content="SHIVA AI — Telugu and English assistant interface."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SHIVA AI">
 <title>SHIVA AI</title>
 <style>
 :root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--line:#273650;--muted:#a0aec4;--text:#f5f7ff;--purple:#8977ff;--cyan:#40d6cf}
@@ -54,5 +54,6 @@ chatForm.addEventListener("submit",async e=>{e.preventDefault();const text=chatP
 chatPrompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit();}});
 const imageForm=document.getElementById("imageForm"),imagePrompt=document.getElementById("imagePrompt"),imageButton=document.getElementById("imageButton"),imageStatus=document.getElementById("imageStatus"),imageResult=document.getElementById("imageResult");
 imageForm.addEventListener("submit",async e=>{e.preventDefault();const prompt=imagePrompt.value.trim();if(prompt.length<3)return;imageButton.disabled=true;imageStatus.textContent="Creating your image…";imageResult.replaceChildren();try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||"Image generation failed");const img=document.createElement("img");img.src=d.image;img.alt="Image generated from your description";const link=document.createElement("a");link.href=d.image;link.download="shiva-ai-image.png";link.textContent="Save image";link.style.color="#b9b0ff";imageResult.append(img,link);imageStatus.textContent="Image created.";}catch(err){imageStatus.textContent=err.message;}finally{imageButton.disabled=false;}});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
 fetch("/api/health").then(r=>r.json()).then(()=>{chatStatus.textContent="Preview only — AI chat is not connected.";send.disabled=true;chatPrompt.disabled=true;chatPrompt.placeholder="AI chat is not enabled in this preview.";imageButton.disabled=true;imagePrompt.disabled=true;imagePrompt.placeholder="Image generation is not enabled in this preview.";}).catch(()=>{chatStatus.textContent="Cannot reach the preview server.";});
 </script></body></html>
